@@ -18,7 +18,7 @@ November 2026
 
 This project focuses on the processing of photoplethysmography (PPG) signals acquired from a pulse sensor for the purpose of blood glucose level estimation. The pipeline begins with signal acquisition and preprocessing, which includes filtering, removal of baseline wander, and accurate detection of peaks and other morphological landmarks in the PPG waveform.
 
-Following preprocessing, a set of features is extracted from the cleaned signals. These features serve as inputs to a regression model that maps PPG-derived characteristics to estimated blood glucose concentrations. the author hopes this project can be useful for further research and development in PPG-based glucose monitoring.
+Following preprocessing, a set of features is extracted from the cleaned signals. These features serve as inputs to a regression model that maps PPG-derived characteristics to estimated blood glucose concentrations. The author hopes this project can be useful for further research and development in PPG-based glucose monitoring.
 
 ## <font color="Orange">**2. Data information**</font>
 
@@ -42,12 +42,15 @@ Following preprocessing, a set of features is extracted from the cleaned signals
 ## <font color="Orange">**3. Core processing**</font>
 
 >**Note before processing:** The given figures and data seem to suggest the 10-bit ADC, not 12 bit as given. The count and the voltage are related to each other as:
-$$
-\rm Count = \frac{Voltage}{Reference Voltage} \times MaxCount,
-$$ 
-$$
-\rm MaxCount = 2^{nbit} - 1
-$$
+>
+>$$
+>\rm Count = \frac{Voltage}{Reference Voltage} \times MaxCount,
+>$$
+> 
+>$$
+>\rm MaxCount = 2^{nbit} - 1
+>$$
+>
 >In the figures, the voltages is around 2.5 V, and the count is around 500. If 12 bit, MaxCount=4095, so reference voltage should be about 2.5/(500/4095) ~ 20 V. Almost no standard microcontroller can directly accept a 20 V reference voltage. If 10 bit, MaxCount=1023, so reference voltage should be about 2.5/(500/1023) ~ 5 V, which is acceptable.
 >In the following analysis, I use reference voltage of 5 V and 10-bit ADC 
 
