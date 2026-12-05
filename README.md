@@ -52,15 +52,37 @@ Following preprocessing, a set of features is extracted from the cleaned signals
 >$$
 >
 >In the figures, the voltages is around 2.5 V, and the count is around 500. If 12 bit, MaxCount=4095, so reference voltage should be about 2.5/(500/4095) ~ 20 V. Almost no standard microcontroller can directly accept a 20 V reference voltage. If 10 bit, MaxCount=1023, so reference voltage should be about 2.5/(500/1023) ~ 5 V, which is acceptable.
->In the following analysis, I use reference voltage of 5 V and 10-bit ADC 
+>In the following analysis, I use reference voltage of 5 V and 10-bit ADC.
 
 
 ### **Integrity Audit**
 
-### **Filterings**
+Before any further processing, each of the signals is checked for possible faults. A recording that fails here is flagged and excluded from the QC-passed set, but it is never silently dropped. 
+
+| Check | Column | Fail condition |
+|---|---|---|
+| Missing values | `n_nan` | any NaN or non-finite sample |
+| ADC range | `out_of_range` | any sample below 0 or above 1023 (10-bit ADC, 5 V reference) |
+| Saturation | `at_hi_frac`, `at_lo_frac` | more than 1% of samples at 0 or 1023 |
+| Flat segments | `longest_flat_s` | a run of identical consecutive samples longer than 0.2 s (sensor disconnect or stuck ADC) |
+
+Other parameters to record: 
+- Length: `duration_s`, `n_samples`
+- Statistics: `max_count`, `min_count`, `mean_count`, `median_count`, `std_count`
+
+### **Preprocessing and Band-pass Filtering**
+
+- **Why linear detrend?** At the start of the recording the signal climbs, for example, from 2.42 V to 2.5 V, and finger pressure can also make it wander slowly up or down. This slow drift is not the heartbeat, so we remove it.
+The band-pass filter (Butterworth) would remove most of this drift anyway. Detrending first just makes the filter behave better at the start and end of the recording. This is hence an optional step.
+
+- **Why decimate?** The sampling rate is 2175 Hz, while heartbeat is about 1-2 beats/second. Most of those samples carry no extra information. Keeping every 10 sample gives 217.5 Hz, and still capture the pulse shape well. Now we have 10 times less data to process, and the slow 0.5 Hz filter works more reliably.
+
+- **Why bandpass filter?** to keep only the frequencies where the heartbeat live, typically from 0.5 Hz to 8 Hz (too hard cut could remove features). Use both forward and backward filter to keep peaks at their true positions.
 
 
-### **Base Wander Removal**
+### **Segmentation**
+This is to split each recording into WIN_S-long windows with a WIN_STEP_S-size step. For each window one checks whether its variation is an outlier compared with the rest of the recording. A flagged window is a candidate to ignore.
+
 
 (in progress)
 
